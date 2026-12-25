@@ -4,6 +4,7 @@
 #include <iostream>
 
 #include "formats.hpp"
+#include "roundtrip.hpp"
 
 namespace {
 
@@ -17,6 +18,9 @@ const char* kUsage =
     "      the result goes to stdout and --to is required.\n"
     "  list <input...>\n"
     "      one line per pattern\n"
+    "  roundtrip <input...>\n"
+    "      push every pattern through fly, csv and markdown and back, report differences.\n"
+    "      exit code 1 if anything changed.\n"
     "  help\n";
 
 struct Args {
@@ -136,6 +140,26 @@ int cmd_list(const Args& a, std::ostream& out, std::ostream& err) {
     return 0;
 }
 
+int cmd_roundtrip(const Args& a, std::ostream& out, std::ostream& err) {
+    if (a.positional.empty()) {
+        err << "roundtrip: no input files\n";
+        return 2;
+    }
+    bool all_ok = true;
+    for (auto& path : a.positional) {
+        std::vector<Pattern> ps;
+        if (!load_file(path, a.from, ps, err)) return 1;
+        out << path << " (" << ps.size() << " patterns)\n";
+        for (auto& r : roundtrip_check(ps)) {
+            out << "  " << r.label << std::string(16 - std::min<size_t>(r.label.size(), 15), ' ')
+                << (r.problems.empty() ? "ok" : "FAILED") << "\n";
+            for (auto& p : r.problems) out << "      " << p << "\n";
+            if (!r.problems.empty()) all_ok = false;
+        }
+    }
+    return all_ok ? 0 : 1;
+}
+
 }  // namespace
 
 int run_cli(const std::vector<std::string>& args, std::ostream& out, std::ostream& err) {
@@ -151,6 +175,7 @@ int run_cli(const std::vector<std::string>& args, std::ostream& out, std::ostrea
     }
     if (args[0] == "convert") return cmd_convert(a, out, err);
     if (args[0] == "list") return cmd_list(a, out, err);
+    if (args[0] == "roundtrip") return cmd_roundtrip(a, out, err);
     err << "unknown command '" << args[0] << "'\n" << kUsage;
     return 2;
 }
