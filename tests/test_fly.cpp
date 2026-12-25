@@ -44,6 +44,26 @@ TEST(fly_parse_errors_have_line_numbers) {
     CHECK_THROWS(parse_fly("#\n"));
 }
 
+TEST(fly_duplicate_key) {
+    CHECK_THROWS(parse_fly("# A\nhook: 12\nhook: 14\n"));
+    // same key in two different patterns is fine
+    CHECK_EQ(parse_fly("# A\nhook: 12\n# B\nhook: 14\n").size(), 2u);
+}
+
+TEST(fly_crlf) {
+    auto ps = parse_fly("# A\r\ntype: dry\r\n\r\nsteps:\r\n  1. one\r\n  2. two\r\n");
+    CHECK_EQ(ps.size(), 1u);
+    CHECK_EQ(ps[0].type, std::string("dry"));
+    CHECK_EQ(ps[0].steps.size(), 2u);
+}
+
+TEST(fly_steps_starting_with_numbers) {
+    auto ps = parse_fly("# A\nsteps:\n  1. Tie in\n     1.5 mm tungsten bead\n  2. 2 mm foam\n");
+    CHECK_EQ(ps[0].steps.size(), 2u);
+    CHECK_EQ(ps[0].steps[0], std::string("Tie in 1.5 mm tungsten bead"));
+    CHECK_EQ(ps[0].steps[1], std::string("2 mm foam"));
+}
+
 TEST(fly_empty_input) {
     CHECK_EQ(parse_fly("").size(), 0u);
     CHECK_EQ(parse_fly("\n\n  \n").size(), 0u);

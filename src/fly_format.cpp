@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <set>
 
 namespace {
 
@@ -52,6 +53,7 @@ std::vector<Pattern> parse_fly(const std::string& text) {
     std::vector<Pattern> out;
     Section section = Section::Header;
     int lineno = 0;
+    std::set<std::string> seen;  // header keys of the current pattern
 
     for (const auto& raw : split_lines(text)) {
         lineno++;
@@ -64,6 +66,7 @@ std::vector<Pattern> parse_fly(const std::string& text) {
             p.name = trim(t.substr(1));
             if (p.name.empty()) throw ParseError("pattern has no name", lineno);
             out.push_back(p);
+            seen.clear();
             section = Section::Header;
             continue;
         }
@@ -85,6 +88,8 @@ std::vector<Pattern> parse_fly(const std::string& text) {
                 continue;
             }
             section = Section::Header;
+            if (!seen.insert(key).second)
+                throw ParseError("duplicate key '" + key + "'", lineno);
             if (key == "aka") p.aka = parse_aka(value);
             else if (key == "type") p.type = value;
             else if (key == "by") p.originator = value;
