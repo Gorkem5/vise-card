@@ -5,6 +5,7 @@
 
 #include "formats.hpp"
 #include "roundtrip.hpp"
+#include "shop.hpp"
 
 namespace {
 
@@ -21,6 +22,8 @@ const char* kUsage =
     "  roundtrip <input...>\n"
     "      push every pattern through fly, csv and markdown and back, report differences.\n"
     "      exit code 1 if anything changed.\n"
+    "  shop <input...>\n"
+    "      hooks, threads and materials needed for all the patterns, with who uses what\n"
     "  help\n";
 
 struct Args {
@@ -140,6 +143,18 @@ int cmd_list(const Args& a, std::ostream& out, std::ostream& err) {
     return 0;
 }
 
+int cmd_shop(const Args& a, std::ostream& out, std::ostream& err) {
+    if (a.positional.empty()) {
+        err << "shop: no input files\n";
+        return 2;
+    }
+    std::vector<Pattern> all;
+    for (auto& path : a.positional)
+        if (!load_file(path, a.from, all, err)) return 1;
+    out << shopping_list(all);
+    return 0;
+}
+
 int cmd_roundtrip(const Args& a, std::ostream& out, std::ostream& err) {
     if (a.positional.empty()) {
         err << "roundtrip: no input files\n";
@@ -176,6 +191,7 @@ int run_cli(const std::vector<std::string>& args, std::ostream& out, std::ostrea
     if (args[0] == "convert") return cmd_convert(a, out, err);
     if (args[0] == "list") return cmd_list(a, out, err);
     if (args[0] == "roundtrip") return cmd_roundtrip(a, out, err);
+    if (args[0] == "shop") return cmd_shop(a, out, err);
     err << "unknown command '" << args[0] << "'\n" << kUsage;
     return 2;
 }
