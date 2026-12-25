@@ -94,6 +94,7 @@ int cmd_convert(const Args& a, std::ostream& out, std::ostream& err) {
     std::vector<Pattern> all;
     for (auto& path : a.positional)
         if (!load_file(path, a.from, all, err)) return 1;
+    if (all.empty()) err << "warning: no patterns found in the input\n";
 
     std::string text = write_patterns(all, to);
     if (to_stdout) {
@@ -119,12 +120,17 @@ int cmd_list(const Args& a, std::ostream& out, std::ostream& err) {
     for (auto& path : a.positional)
         if (!load_file(path, a.from, all, err)) return 1;
 
-    size_t w = 0;
-    for (auto& p : all) w = std::max(w, p.name.size());
+    size_t w_name = 0, w_type = 0, w_hook = 0;
     for (auto& p : all) {
-        out << p.name << std::string(w - p.name.size(), ' ') << "  ";
-        out << (p.type.empty() ? "-" : p.type) << "  ";
-        out << (p.hook.empty() ? "-" : format_hook(p.hook)) << "  ";
+        w_name = std::max(w_name, p.name.size());
+        w_type = std::max(w_type, std::max<size_t>(p.type.size(), 1));
+        w_hook = std::max(w_hook, std::max<size_t>(format_hook(p.hook).size(), 1));
+    }
+    auto pad = [](std::string s, size_t w) { return s + std::string(w - s.size(), ' '); };
+    for (auto& p : all) {
+        out << pad(p.name, w_name) << "  ";
+        out << pad(p.type.empty() ? "-" : p.type, w_type) << "  ";
+        out << pad(p.hook.empty() ? "-" : format_hook(p.hook), w_hook) << "  ";
         out << p.materials.size() << " materials, " << p.steps.size() << " steps\n";
     }
     return 0;

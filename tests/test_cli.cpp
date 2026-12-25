@@ -60,6 +60,23 @@ TEST(cli_convert_errors) {
     CHECK(err.find("does-not-exist.fly") != std::string::npos);
 }
 
+TEST(cli_from_override) {
+    std::string txt = tmp_path("card.txt");
+    write_text_file(txt, read_file(ex("trout.fly")));
+    std::string out, err;
+    CHECK_EQ(run({"convert", txt, "--to", "csv"}, out, err), 1);  // unknown extension
+    CHECK_EQ(run({"convert", txt, "--from", "fly", "--to", "csv"}, out, err), 0);
+    CHECK(out.find("Elk Hair Caddis,pattern") != std::string::npos);
+}
+
+TEST(cli_empty_input_warns) {
+    std::string empty = tmp_path("empty.fly");
+    write_text_file(empty, "\n");
+    std::string out, err;
+    CHECK_EQ(run({"convert", empty, "--to", "md"}, out, err), 0);
+    CHECK(err.find("warning") != std::string::npos);
+}
+
 TEST(cli_parse_error_names_file) {
     std::string bad = tmp_path("bad.fly");
     write_text_file(bad, "# A\nwhat: nope\n");
@@ -74,6 +91,12 @@ TEST(cli_list) {
     CHECK_EQ(run({"list", ex("streamers.fly")}, out, err), 0);
     CHECK(out.find("Woolly Bugger") != std::string::npos);
     CHECK(out.find("Streamer 2XL, 4-10") != std::string::npos);
+    // columns line up: every line has the hook at the same offset
+    auto lines = split_lines(out);
+    CHECK(lines.size() >= 3);
+    size_t col = lines[0].find("Streamer");
+    CHECK(col != std::string::npos);
+    CHECK_EQ(lines[1].find("Streamer"), col);
 }
 
 TEST(cli_help_and_unknown) {
