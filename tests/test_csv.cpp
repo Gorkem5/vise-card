@@ -61,6 +61,29 @@ TEST(csv_unknown_kind) {
     CHECK_THROWS(parse_csv("pattern,kind,field,value,detail\nx,info,,X,\n"));
 }
 
+TEST(csv_error_line_after_multiline_cell) {
+    const char* text =
+        "pattern,kind,field,value,detail\n"
+        "x,pattern,,X,\n"
+        "x,note,,\"two\nlines\",\n"
+        "x,wat,,oops,\n";
+    try {
+        parse_csv(text);
+        CHECK(false);
+    } catch (const ParseError& e) {
+        CHECK_EQ(e.line(), 5);
+    }
+}
+
+TEST(csv_too_many_columns) {
+    // unquoted comma in the item
+    CHECK_THROWS(parse_csv("pattern,kind,field,value,detail\n"
+                           "x,pattern,,X,\n"
+                           "x,material,body,dubbing, fine,olive\n"));
+    // trailing empty cells are fine
+    CHECK_EQ(parse_csv("pattern,kind,field,value,detail,\nx,pattern,,X,,\n").size(), 1u);
+}
+
 TEST(csv_empty) {
     CHECK_EQ(parse_csv("").size(), 0u);
     CHECK_EQ(parse_csv(write_csv({})).size(), 0u);

@@ -32,7 +32,8 @@ std::string clean(const std::string& s) {
 
 }  // namespace
 
-std::vector<std::vector<std::string>> parse_csv_rows(const std::string& text_in) {
+std::vector<std::vector<std::string>> parse_csv_rows(const std::string& text_in,
+                                                     std::vector<int>* row_lines) {
     std::string text = text_in;
     if (text.compare(0, 3, "\xEF\xBB\xBF") == 0) text.erase(0, 3);  // excel BOM
 
@@ -42,6 +43,7 @@ std::vector<std::vector<std::string>> parse_csv_rows(const std::string& text_in)
     bool in_quotes = false;
     bool cell_started = false;
     int line = 1;
+    int row_start = 1;
 
     auto end_cell = [&]() {
         row.push_back(cell);
@@ -51,7 +53,10 @@ std::vector<std::vector<std::string>> parse_csv_rows(const std::string& text_in)
     auto end_row = [&]() {
         end_cell();
         // a completely empty line is not a row
-        if (!(row.size() == 1 && row[0].empty())) rows.push_back(row);
+        if (!(row.size() == 1 && row[0].empty())) {
+            rows.push_back(row);
+            if (row_lines) row_lines->push_back(row_start);
+        }
         row.clear();
     };
 
@@ -80,9 +85,11 @@ std::vector<std::vector<std::string>> parse_csv_rows(const std::string& text_in)
             if (i + 1 < text.size() && text[i + 1] == '\n') i++;
             end_row();
             line++;
+            row_start = line;
         } else if (c == '\n') {
             end_row();
             line++;
+            row_start = line;
         } else {
             cell += c;
             cell_started = true;
@@ -94,16 +101,19 @@ std::vector<std::vector<std::string>> parse_csv_rows(const std::string& text_in)
 }
 
 std::vector<Pattern> parse_csv(const std::string& text) {
-    auto rows = parse_csv_rows(text);
+    std::vector<int> lines;
+    auto rows = parse_csv_rows(text, &lines);
     std::vector<Pattern> out;
     if (rows.empty()) return out;
 
     // first row has to be the header
     {
         std::string joined;
-        for (size_t i = 0; i < rows[0].size(); i++) {
+        auto& head = rows[0];
+        while (!head.empty() && trim(head.back()).empty()) head.pop_back();
+        for (size_t i = 0; i < head.size(); i++) {
             if (i) joined += ",";
-            joined += to_lower(trim(rows[0][i]));
+            joined += to_lower(trim(head[i]));
         }
         if (joined != kHeader)
             throw ParseError(std::string("expected header '") + kHeader + "'", 1);
@@ -111,7 +121,10 @@ std::vector<Pattern> parse_csv(const std::string& text) {
 
     for (size_t r = 1; r < rows.size(); r++) {
         auto& row = rows[r];
-        int rowno = static_cast<int>(r) + 1;  // not the real line when cells have newlines
+        int rowno = lines[r];
+        for (size_t k = 5; k < row.size(); k++)
+            if (!trim(row[k]).empty())
+                throw ParseError("too many columns (is there an unquoted comma?)", rowno);
         row.resize(5);
         std::string kind = to_lower(trim(row[1]));
         std::string field = clean(row[2]);
@@ -142,6 +155,8 @@ std::vector<Pattern> parse_csv(const std::string& text) {
                 throw ParseError("material needs a slot and an item", rowno);
             p.materials.push_back({field, value, detail});
         } else if (kind == "step") {
+            // TODO: sort by the number column, right now it's file order
+
             p.steps.push_back(value);
         } else if (kind == "note") {
             if (!value.empty()) {

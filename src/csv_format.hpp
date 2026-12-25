@@ -16,4 +16,6 @@ std::vector<Pattern> parse_csv(const std::string& text);
 std::string write_csv(const std::vector<Pattern>& patterns);
 
 // exposed for tests
-std::vector<std::vector<std::string>> parse_csv_rows(const std::string& text);
+// row_lines (optional) gets the 1-based line each row starts on
+std::vector<std::vector<std::string>> parse_csv_rows(const std::string& text,
+                                                     std::vector<int>* row_lines = nullptr);
