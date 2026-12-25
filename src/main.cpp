@@ -1,8 +1,8 @@
 #include <iostream>
 
+#include "cli.hpp"
+
 int main(int argc, char** argv) {
-    (void)argc;
-    (void)argv;
-    std::cout << "vise-card: nothing here yet\n";
-    return 0;
+    std::vector<std::string> args(argv + 1, argv + argc);
+    return run_cli(args, std::cout, std::cerr);
 }
