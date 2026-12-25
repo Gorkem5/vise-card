@@ -16,6 +16,7 @@ add_library(visecard STATIC
   src/md_format.cpp
   src/json_format.cpp
   src/formats.cpp
+  src/roundtrip.cpp
   src/cli.cpp
 )
 target_include_directories(visecard PUBLIC src)
@@ -34,6 +35,7 @@ add_executable(visecard_tests
   tests/test_md.cpp
   tests/test_json.cpp
   tests/test_cli.cpp
+  tests/test_roundtrip.cpp
 )
 target_link_libraries(visecard_tests PRIVATE visecard)
 target_compile_definitions(visecard_tests PRIVATE
@@ -42,6 +44,8 @@ add_test(NAME visecard_tests COMMAND visecard_tests)
 
 # smoke tests for the real binary
 add_test(NAME cli_list COMMAND vise-card list
+  ${CMAKE_CURRENT_SOURCE_DIR}/examples/trout.fly ${CMAKE_CURRENT_SOURCE_DIR}/examples/streamers.fly)
+add_test(NAME cli_roundtrip COMMAND vise-card roundtrip
   ${CMAKE_CURRENT_SOURCE_DIR}/examples/trout.fly ${CMAKE_CURRENT_SOURCE_DIR}/examples/streamers.fly)
 add_test(NAME cli_convert_md COMMAND vise-card convert
   ${CMAKE_CURRENT_SOURCE_DIR}/examples/trout.fly --to md)
