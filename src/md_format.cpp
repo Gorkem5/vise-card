@@ -97,8 +97,12 @@ std::vector<Pattern> parse_md(const std::string& text) {
                     if (!is_separator_row(cells)) throw ParseError("expected |---|---|---|", lineno);
                     break;
                 }
-                if (cells.size() != 3 || cells[0].empty() || cells[1].empty())
-                    throw ParseError("material row needs slot, material and detail cells", lineno);
+                if (cells.size() != 3)
+                    throw ParseError("material row needs 3 cells (slot, material, detail), found " +
+                                         std::to_string(cells.size()),
+                                     lineno);
+                if (cells[0].empty() || cells[1].empty())
+                    throw ParseError("material row needs a slot and a material", lineno);
                 p.materials.push_back({cells[0], cells[1], cells[2]});
                 break;
             }
@@ -125,13 +129,13 @@ std::string write_md(const std::vector<Pattern>& patterns) {
         if (n) out += "---\n\n";
         out += "## " + p.name + "\n\n";
 
-        bool any = false;
-        if (!p.aka.empty()) out += "- **Also known as:** " + join_aka(p.aka) + "\n", any = true;
-        if (!p.type.empty()) out += "- **Type:** " + p.type + "\n", any = true;
-        if (!p.originator.empty()) out += "- **Originator:** " + p.originator + "\n", any = true;
-        if (!p.hook.empty()) out += "- **Hook:** " + format_hook(p.hook) + "\n", any = true;
-        if (!p.thread.empty()) out += "- **Thread:** " + p.thread + "\n", any = true;
-        if (any) out += "\n";
+        std::string bullets;
+        if (!p.aka.empty()) bullets += "- **Also known as:** " + join_aka(p.aka) + "\n";
+        if (!p.type.empty()) bullets += "- **Type:** " + p.type + "\n";
+        if (!p.originator.empty()) bullets += "- **Originator:** " + p.originator + "\n";
+        if (!p.hook.empty()) bullets += "- **Hook:** " + format_hook(p.hook) + "\n";
+        if (!p.thread.empty()) bullets += "- **Thread:** " + p.thread + "\n";
+        if (!bullets.empty()) out += bullets + "\n";
 
         if (!p.materials.empty()) {
             out += "### Materials\n\n| Slot | Material | Detail |\n|---|---|---|\n";

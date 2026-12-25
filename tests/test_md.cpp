@@ -57,6 +57,15 @@ TEST(md_errors) {
     CHECK_THROWS(parse_md("## A\n\n### Materials\n\n| Slot | Material | Detail |\n| x | y | z |\n"));
 }
 
+TEST(md_bad_cell_count_message) {
+    try {
+        parse_md("## A\n\n### Materials\n\n| Slot | Material | Detail |\n|---|---|---|\n| a | b |\n");
+        CHECK(false);
+    } catch (const ParseError& e) {
+        CHECK(std::string(e.what()).find("found 2") != std::string::npos);
+    }
+}
+
 TEST(md_examples_roundtrip_via_fly) {
     for (const char* f : {"streamers.fly", "trout.fly"}) {
         auto ps = parse_fly(read_file(std::string(EXAMPLES_DIR) + "/" + f));
