@@ -36,17 +36,6 @@ std::string escape_field(const std::string& s) {
     return out;
 }
 
-// "3. foo" or "3) foo" -> "foo". returns false if there's no number
-bool strip_step_number(const std::string& t, std::string& rest) {
-    size_t i = 0;
-    while (i < t.size() && std::isdigit(static_cast<unsigned char>(t[i]))) i++;
-    if (i == 0 || i >= t.size()) return false;
-    if (t[i] != '.' && t[i] != ')') return false;
-    if (i + 1 < t.size() && !std::isspace(static_cast<unsigned char>(t[i + 1]))) return false;
-    rest = trim(t.substr(i + 1));
-    return true;
-}
-
 }  // namespace
 
 std::vector<Pattern> parse_fly(const std::string& text) {
