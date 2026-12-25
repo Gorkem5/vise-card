@@ -63,6 +63,9 @@ std::string to_lower(std::string s);
 std::vector<std::string> split(const std::string& s, char sep);
 std::vector<std::string> split_lines(const std::string& text);
 
+// "3. foo" -> "foo", false if the line doesn't start with a step number
+bool strip_step_number(const std::string& t, std::string& rest);
+
 // "Streamer 2XL, 4-10" <-> Hook
 Hook parse_hook(const std::string& text);
 std::string format_hook(const Hook& h);
