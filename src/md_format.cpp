@@ -14,9 +14,9 @@ bool starts_with(const std::string& s, const std::string& prefix) {
 std::vector<std::string> table_cells(const std::string& line) {
     std::string t = trim(line);
     if (!t.empty() && t.front() == '|') t.erase(0, 1);
-    // closing pipe, unless it's an escaped one
-    if (t.size() >= 2 && t.back() == '|' && t[t.size() - 2] != '\\') t.pop_back();
-    else if (t.size() == 1 && t.back() == '|') t.pop_back();
+    // closing pipe, unless it's an escaped one. write_md always leaves a space before
+    // the closing pipe so a cell ending in a backslash can't confuse this.
+    if (!t.empty() && t.back() == '|' && (t.size() == 1 || t[t.size() - 2] != '\\')) t.pop_back();
     return split_fields(t);
 }
 
