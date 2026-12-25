@@ -1,0 +1,30 @@
+cmake_minimum_required(VERSION 3.16)
+project(vise-card VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+  set(CMAKE_BUILD_TYPE Release)
+endif()
+
+add_library(visecard STATIC
+  src/pattern.cpp
+)
+target_include_directories(visecard PUBLIC src)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(visecard PRIVATE -Wall -Wextra)
+endif()
+
+add_executable(vise-card src/main.cpp)
+target_link_libraries(vise-card PRIVATE visecard)
+
+enable_testing()
+add_executable(visecard_tests
+  tests/test_main.cpp
+)
+target_link_libraries(visecard_tests PRIVATE visecard)
+target_compile_definitions(visecard_tests PRIVATE
+  EXAMPLES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/examples")
+add_test(NAME visecard_tests COMMAND visecard_tests)
