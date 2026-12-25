@@ -16,6 +16,7 @@ add_library(visecard STATIC
   src/md_format.cpp
   src/json_format.cpp
   src/formats.cpp
+  src/cli.cpp
 )
 target_include_directories(visecard PUBLIC src)
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
@@ -32,8 +33,15 @@ add_executable(visecard_tests
   tests/test_csv.cpp
   tests/test_md.cpp
   tests/test_json.cpp
+  tests/test_cli.cpp
 )
 target_link_libraries(visecard_tests PRIVATE visecard)
 target_compile_definitions(visecard_tests PRIVATE
   EXAMPLES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/examples")
 add_test(NAME visecard_tests COMMAND visecard_tests)
+
+# smoke tests for the real binary
+add_test(NAME cli_list COMMAND vise-card list
+  ${CMAKE_CURRENT_SOURCE_DIR}/examples/trout.fly ${CMAKE_CURRENT_SOURCE_DIR}/examples/streamers.fly)
+add_test(NAME cli_convert_md COMMAND vise-card convert
+  ${CMAKE_CURRENT_SOURCE_DIR}/examples/trout.fly --to md)
