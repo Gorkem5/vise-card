@@ -8,34 +8,6 @@ namespace {
 
 enum class Section { Header, Materials, Steps, Notes };
 
-// split on | but not on \|
-std::vector<std::string> split_fields(const std::string& s) {
-    std::vector<std::string> out;
-    std::string cur;
-    for (size_t i = 0; i < s.size(); i++) {
-        if (s[i] == '\\' && i + 1 < s.size() && (s[i + 1] == '|' || s[i + 1] == '\\')) {
-            cur += s[i + 1];
-            i++;
-        } else if (s[i] == '|') {
-            out.push_back(trim(cur));
-            cur.clear();
-        } else {
-            cur += s[i];
-        }
-    }
-    out.push_back(trim(cur));
-    return out;
-}
-
-std::string escape_field(const std::string& s) {
-    std::string out;
-    for (char c : s) {
-        if (c == '|' || c == '\\') out += '\\';
-        out += c;
-    }
-    return out;
-}
-
 }  // namespace
 
 std::vector<Pattern> parse_fly(const std::string& text) {

@@ -57,6 +57,19 @@ TEST(md_errors) {
     CHECK_THROWS(parse_md("## A\n\n### Materials\n\n| Slot | Material | Detail |\n| x | y | z |\n"));
 }
 
+TEST(md_pipes_and_backslashes_in_cells) {
+    Pattern p;
+    p.name = "Pipes";
+    p.materials = {{"body", "floss | silk", "red \\ twisted"},
+                   {"rib", "x|y", "ends with backslash \\"},
+                   {"head", "|", "|"}};
+    std::string md = write_md({p});
+    CHECK(md.find("| body | floss \\| silk | red \\\\ twisted |") != std::string::npos);
+    auto back = parse_md(md);
+    CHECK_EQ(back.size(), 1u);
+    CHECK(back[0] == p);
+}
+
 TEST(md_bad_cell_count_message) {
     try {
         parse_md("## A\n\n### Materials\n\n| Slot | Material | Detail |\n|---|---|---|\n| a | b |\n");
