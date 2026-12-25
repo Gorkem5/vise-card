@@ -49,6 +49,8 @@ add_test(NAME cli_list COMMAND vise-card list
   ${CMAKE_CURRENT_SOURCE_DIR}/examples/trout.fly ${CMAKE_CURRENT_SOURCE_DIR}/examples/streamers.fly)
 add_test(NAME cli_roundtrip COMMAND vise-card roundtrip
   ${CMAKE_CURRENT_SOURCE_DIR}/examples/trout.fly ${CMAKE_CURRENT_SOURCE_DIR}/examples/streamers.fly)
+add_test(NAME cli_roundtrip_awkward COMMAND vise-card roundtrip
+  ${CMAKE_CURRENT_SOURCE_DIR}/examples/awkward.fly)
 add_test(NAME cli_shop COMMAND vise-card shop
   ${CMAKE_CURRENT_SOURCE_DIR}/examples/trout.fly ${CMAKE_CURRENT_SOURCE_DIR}/examples/streamers.fly)
 add_test(NAME cli_convert_md COMMAND vise-card convert

@@ -27,7 +27,7 @@ TEST(diff_reports_fields) {
 }
 
 TEST(roundtrip_examples_are_clean) {
-    for (const char* f : {"streamers.fly", "trout.fly"}) {
+    for (const char* f : {"streamers.fly", "trout.fly", "awkward.fly"}) {
         auto ps = parse_fly(read_file(ex(f)));
         auto results = roundtrip_check(ps);
         CHECK_EQ(results.size(), 4u);
