@@ -14,10 +14,10 @@ bool starts_with(const std::string& s, const std::string& prefix) {
 std::vector<std::string> table_cells(const std::string& line) {
     std::string t = trim(line);
     if (!t.empty() && t.front() == '|') t.erase(0, 1);
-    if (!t.empty() && t.back() == '|') t.pop_back();
-    std::vector<std::string> cells;
-    for (auto& c : split(t, '|')) cells.push_back(trim(c));
-    return cells;
+    // closing pipe, unless it's an escaped one
+    if (t.size() >= 2 && t.back() == '|' && t[t.size() - 2] != '\\') t.pop_back();
+    else if (t.size() == 1 && t.back() == '|') t.pop_back();
+    return split_fields(t);
 }
 
 bool is_separator_row(const std::vector<std::string>& cells) {
@@ -140,7 +140,8 @@ std::string write_md(const std::vector<Pattern>& patterns) {
         if (!p.materials.empty()) {
             out += "### Materials\n\n| Slot | Material | Detail |\n|---|---|---|\n";
             for (auto& m : p.materials)
-                out += "| " + m.slot + " | " + m.item + " | " + m.detail + " |\n";
+                out += "| " + escape_field(m.slot) + " | " + escape_field(m.item) + " | " +
+                       escape_field(m.detail) + " |\n";
             out += "\n";
         }
         if (!p.steps.empty()) {
