@@ -11,6 +11,7 @@ endif()
 
 add_library(visecard STATIC
   src/pattern.cpp
+  src/fly_format.cpp
 )
 target_include_directories(visecard PUBLIC src)
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
@@ -23,6 +24,7 @@ target_link_libraries(vise-card PRIVATE visecard)
 enable_testing()
 add_executable(visecard_tests
   tests/test_main.cpp
+  tests/test_fly.cpp
 )
 target_link_libraries(visecard_tests PRIVATE visecard)
 target_compile_definitions(visecard_tests PRIVATE
